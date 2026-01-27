@@ -328,10 +328,10 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
 #import "GinSDK.h"
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     // Create SDK options with modular control
-    GinSDKOptions *options = [[GinSDKOptions alloc] init];
-    options.enableAppsFlyer = YES;  // Enable AppsFlyer tracking
+    SdkOption *options = [[SdkOption alloc] init];
+    options.enableIts = YES;  // Enable AppsFlyer tracking
     options.enableFirebase = YES;   // Enable Firebase Analytics
-    options.enableITS = YES;        // Enable ITS tracking
+    options.enableAppsflyer = YES;        // Enable ITS tracking
     
     // Initialize SDK with options
     [[GinSDK sharedInstance] initSdkWithOptions:options completion:^(NSString *initStatus) {
