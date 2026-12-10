@@ -2,7 +2,7 @@
 
 All notable changes to the iOS GinSDK.
 
-## [2.1.1] - 2026-12-09
+## [2.1.0] - 2026-12-09
 
 ### 🚀 New Features
 
