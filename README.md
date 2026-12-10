@@ -1,8 +1,8 @@
-# GinSDK for iOS v2.1.1
+# GinSDK for iOS v2.1.0
 
 ### GinSDK for iOS is a comprehensive solution for authentication, in-app billing, and advanced analytics tracking. It provides out-of-the-box support for Firebase Analytics, AppsFlyer, and ITS tracking, along with a built-in Consent Management Policy (CMP) to ensure global privacy compliance (GDPR/CCPA).
 
-## 🚀 New in v2.1.1: Consent Management Policy (CMP)
+## 🚀 New in v2.1.0: Consent Management Policy (CMP)
 
 ### Consent Management Policy (CMP) Integration
 - **Compliance Ready**: Supports Consent Management Policy (CMP) to help your app comply with GDPR and global privacy regulations.
