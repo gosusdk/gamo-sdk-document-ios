@@ -1,4 +1,25 @@
 # iOS GinSDK Changelog
+
+All notable changes to the iOS GinSDK.
+
+## [2.1.1] - 2026-12-09
+
+### 🚀 New Features
+
+#### Consent Management Policy (CMP)
+- **CMP Integration**: Introduced native Consent Management Policy to comply with GDPR and global privacy regulations.
+- **Automated Consent UI**: Added built-in consent dialogs to collect user tracking preferences.
+- **Granular Tracking Control**: 
+  - Firebase Analytics and AppsFlyer are now activated **only** if the user explicitly consents to "App analytics" and "Advertising measurement".
+  - ITS tracking updates its consent status dynamically based on user choices.
+- **Real-time Revoke**: Added the ability for users to change their privacy settings at any time via the "Privacy Settings" button in the SDK's UI. Tracking permissions are revoked or granted instantly without restarting the app.
+
+### 🔧 Enhancements
+- **`SdkOption` Extension**: Added `enableCMP` to allow AppHost to easily toggle the CMP feature on or off during SDK initialization.
+- **Tracking Logic Revamp**: Refactored `GTrackingManager` to strictly enforce consent states before initializing or logging events with Firebase, AppsFlyer, and ITS.
+- Updated `ITSSDK` to `v1.1.3` to support dynamic consent mapping.
+
+---
 ## [2.0.3]
 
 ### 🐛 Bug Fixes
