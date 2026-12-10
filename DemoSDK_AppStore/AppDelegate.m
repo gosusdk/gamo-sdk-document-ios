@@ -22,13 +22,6 @@
 NSString *const kGCMMessageIDKey = @"gcm.message_id";
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    _window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
-    
-    MainViewController *mc = [[MainViewController alloc]initWithNibName:@"MainViewController" bundle:nil];
-    _navigationcontroller = [[UINavigationController alloc]initWithRootViewController:mc];
-    _navigationcontroller.navigationBarHidden = YES;
-    _window.rootViewController = _navigationcontroller;
-    [_window makeKeyAndVisible];
     
     //init SDK
     NSLog(@"DEMLOG = 1");
@@ -36,7 +29,8 @@ NSString *const kGCMMessageIDKey = @"gcm.message_id";
     SdkOption *option = [[SdkOption alloc] init];
     option.enableIts = YES;
     option.enableFirebase = YES;
-    option.enableAppsflyer = NO;
+    option.enableAppsflyer = YES;
+    option.enableCMP = YES;
     //
     //GinSDK
     [[GinSDK sharedInstance] initSdkWithOption:option andInitStatus:^(NSString *initStatus) {
@@ -50,6 +44,16 @@ NSString *const kGCMMessageIDKey = @"gcm.message_id";
     [[GinSDK sharedInstance] applicationDelegate:self andApplication:application didFinishLaunchingWithOptions:launchOptions];
     return YES;
 }
+
+// Bắt buộc thêm method này khi dùng Scene
+- (UISceneConfiguration *)application:(UIApplication *)application
+configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession
+                             options:(UISceneConnectionOptions *)options {
+    
+    return [[UISceneConfiguration alloc] initWithName:@"Default Configuration"
+                                          sessionRole:connectingSceneSession.role];
+}
+
 
 //for Facebook SDK
 - (BOOL)application:(UIApplication *)application

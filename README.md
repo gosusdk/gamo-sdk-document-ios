@@ -1,29 +1,51 @@
-# IOS GinSDK
-## [2.0.3]
+# GinSDK for iOS v2.1.1
 
-### 🐛 Bug Fixes
+### GinSDK for iOS is a comprehensive solution for authentication, in-app billing, and advanced analytics tracking. It provides out-of-the-box support for Firebase Analytics, AppsFlyer, and ITS tracking, along with a built-in Consent Management Policy (CMP) to ensure global privacy compliance (GDPR/CCPA).
 
-#### OpenGameLog API Integration
-- **OpenGameLog on SDK Init**: Added automatic OpenGameLog API call when SDK initialization succeeds
+## 🚀 New in v2.1.1: Consent Management Policy (CMP)
 
-#### Logout API Request
-- **ClientID Missing in Logout Request**: Fixed logout API request not including ClientID parameter
-  - **Issue**: Logout API calls were missing the ClientID value, causing potential authentication issues
+### Consent Management Policy (CMP) Integration
+- **Compliance Ready**: Supports Consent Management Policy (CMP) to help your app comply with GDPR and global privacy regulations.
+- **Automated Consent UI**: Built-in consent dialog that automatically collects user preferences for tracking.
+- **Granular Tracking Control**: Firebase Analytics and AppsFlyer are activated only if the user explicitly consents to "App analytics" and "Advertising measurement". ITS tracking is enabled based on your SDK configuration but dynamically updates its consent status.
+- **Real-time Revoke**: If users change their mind via the "Privacy Settings" in your app, the SDK automatically revokes tracking permissions for Firebase and AppsFlyer in real-time.
 
-### 🔧 Improvements
+## 🔧 How to Configure CMP
 
-#### Logging & Debugging
-- **Enhanced OpenGameLog Logging**: Improved log messages to distinguish between parameterized and parameterless OpenGameLog calls
-  - Changed log message from "idAppTrackingOpen" to "idAppTrackingOpen with multi params" for clarity
-  - Separate log message for parameterless version
-- **Logout Response Handling**: Added comprehensive response callback for logout operations with success/failure status
+To enable the CMP feature, simply configure the `SdkOption` during initialization.
 
+```objc
+SdkOption *options = [SdkOption builderWithDefaultOption];
+options.enableIts = YES;        // Control ITS Tracking
+options.enableAppsflyer = YES;  // Control AppsFlyer Tracking
+options.enableFirebase = YES;   // Control Firebase Analytics
+options.enableCMP = YES;        // Control CMP
+// Note: The SDK automatically shows the CMP dialog if consent is required.
+// The "Privacy Settings" button is automatically integrated into the SDK's UI.
 
-> **⚠️ BREAKING CHANGES in v2.0.1**: Airbrigde Tracking module had removed.
+[[GinSDK sharedInstance] initSdkWithOption:options andInitStatus:^(NSString *initStatus) {
+    if ([initStatus isEqual:@"success"]) {
+        NSLog(@"Gin init ok");
+    } else {
+        NSLog(@"Gin init failed: %@", initStatus);
+    }
+}];
+```
 
-[![Platforms](https://img.shields.io/cocoapods/p/FBSDKCoreKit.svg)]()
+## Important Note :
+#### If `enableCMP` is set to `YES`, the user will be prompted to accept or reject tracking policies automatically before the SDK completes initialization. If they reject, Firebase and AppsFlyer will not be initialized or will be disabled to protect user privacy.
 
-> **⚠️ BREAKING CHANGES in v2.0.0**: The `loginSuccess` delegate method signature has changed. Please see the [Migration Guide](#initialize-sdk-delegate) below for updated implementation.
+---
+
+## 🔧 System Requirements
+
+- **iOS Version**: iOS 13.0+
+- **Xcode**: Xcode 12 or later (required for App Tracking Transparency)
+- **Languages**: Objective-C / Swift
+
+---
+
+## 📦 Installation Guide
 
 **This guide shows you how to integrate your iOS app using the GinSDK for iOS. The GinSDK for iOS consists of the following component SDKs:**
   - The GinSDK Core
@@ -44,15 +66,14 @@
   - **Enhanced Privacy Compliance**: App Store privacy manifest and enhanced data protection
   - You will need some included keys: GameClientID, GameSDKSignature, GoogleAppID, FacebookAppID, FacebookClientToken, AppsFlyerDevKey and GoogleService-Info.plist file
 
-# Try It Out
+## Try It Out
 
 **Download the official version: [click here](https://github.com/gosusdk/ios-gamosdk/releases)**
 * GoogleService-Info.plist: send via mail
 * Install the following: App Tracking Transparency framework only available starting from Xcode 12 or later-The SDK supports iOS11+
 
-# Integrate
-
-- Embed GinSDK latest version and Third party framework into your project
+## Framework Integrate
+- Embed the latest `GinSDK` and third-party frameworks into your project.
 - Some other libraries: 
   - AuthenticationServices.framework
   - MediaPlayer.framework
@@ -65,7 +86,7 @@
   - **AdServices.framework**
   - **StoreKit.framework**
   - **iAd.framework**
-- Adding Capabilities: Sign-in with Apple, Push Notifications
+- Adding Capabilities: `Sign-in with Apple`, `Push Notifications` .
 
 ### With Facebook IOS SDK version 13 or latest
   - Create a swift file (arbitrary name), confirm "Create Bridging Header" when prompt appear
@@ -74,7 +95,7 @@
 ### GRPC Framework Embed
   ![image](https://user-images.githubusercontent.com/94542020/160530360-23295245-4eb7-4f0b-b04b-cbcfee270a7e.png)
 
-# Configuration
+## Configuration
 - Insert -ObjC -lc++ -lz to “Other Linker Flags ”on Xcode Project: Main target -> build settings -> search "other linker flags"
 - Configure Tracking Usage Description into .plist file (default: info.plist)*.
   Open with source and insert code: 
@@ -82,6 +103,7 @@
   <key>NSUserTrackingUsageDescription</key>
   <string>This identifier will be used to deliver personalized ads to you.</string>
   ```
+
 - Configure ServerInfo into .plist file (default: info.plist)*. IN the <string> tag, key ServerInfo will be provided privately via email
 ```xml
 <key>ServerAddress</key>
@@ -91,6 +113,7 @@
 <key>NegotiationType</key>
 <string>negotiation_type_value</string>
 ```
+
 - Configure GameClientID into .plist file (default: info.plist)*. IN the <string> tag, key GameClientID will be provided privately via email
 ```xml
 <key>GameClientID</key>
@@ -225,25 +248,13 @@
 3. Add didFinishLaunchingWithOption
 ```objectivec
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    //your code
-    
-    //GinSDK
-    [[GinSDK sharedInstance] initSdk:^(NSString *initStatus) {
-        NSLog(@"initStatus = %@", initStatus);
-        if ([initStatus isEqual:@"success"]) {
-            NSLog(@"Gin init ok");
-        } else {
-            NSLog(@"Gin init failed");
-        }
-    }];
-    [[GinSDK sharedInstance] applicationDelegate:self andApplication:application didFinishLaunchingWithOptions:launchOptions];
+    // Initialize SDK (See API Usage section below)
     return YES;
 }
 ```
 4. Add applicationDidBecomeActive
 ```objectivec
 - (void)applicationDidBecomeActive:(UIApplication *)application {
-    NSLog(@"applicationDidBecomeActive");
     [[GinSDK sharedInstance] applicationDidBecomeActive:application];
     application.applicationIconBadgeNumber = 0;
 }
@@ -305,49 +316,42 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
 // [END ios_10_message_handling]
 ```
 
-# API description and usage
-## Initialize GinSDK
+---
+# 📖 SDK Usage
+## 1. Initialize SDK (initSdkWithOption)
+
+#### This function initializes the SDK and establishes a connection to the game's backend using the provided configuration. It must be called in your `AppDelegate`'s `didFinishLaunchingWithOptions`
+
 ```objectivec
 #import "GinSDK.h"
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    [[GinSDK sharedInstance] initSdk:^(NSString *initStatus) {
-        NSLog(@"initStatus = %@", initStatus);
+    // ...
+    // Configure tracking and CMP features
+    SdkOption *options = [SdkOption builderWithDefaultOption];
+    options.enableIts = YES;       // Enable IT tracking
+    options.enableAppsflyer = YES; // Enable AppsFlyer tracking
+    options.enableFirebase = YES;  // Enable Firebase Analytics
+    options.enableCMP = YES;       // Enable CMP
+
+    // Initialize SDK
+    [[GinSDK sharedInstance] initSdkWithOption:options andInitStatus:^(NSString *initStatus) {
         if ([initStatus isEqual:@"success"]) {
             NSLog(@"Gin init ok");
+            // You can now call showSignInView to display the login screen.
         } else {
-            NSLog(@"Gin init failed");
+            NSLog(@"Gin init failed: %@", initStatus);
         }
     }];
-    //...
-}
-```
-
-## Initialize GinSDK with Options (New in v2.0.2)
-### Objective-C Implementation
-```objectivec
-#import "GinSDK.h"
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    // Create SDK options with modular control
-    SdkOption *options = [[SdkOption alloc] init];
-    options.enableIts = YES;  // Enable AppsFlyer tracking
-    options.enableFirebase = YES;   // Enable Firebase Analytics
-    options.enableAppsflyer = YES;        // Enable ITS tracking
     
-    // Initialize SDK with options
-    [[GinSDK sharedInstance] initSdkWithOptions:options completion:^(NSString *initStatus) {
-        NSLog(@"initStatus = %@", initStatus);
-        if ([initStatus isEqual:@"success"]) {
-            NSLog(@"Gin init with options ok");
-        } else {
-            NSLog(@"Gin init with options failed");
-        }
-    }];
-    //...
+    [[GinSDK sharedInstance] applicationDelegate:self andApplication:application didFinishLaunchingWithOptions:launchOptions];
+    return YES;
 }
 ```
-**Note**: The traditional `initSdk:` method remains available for backward compatibility. The new `initSdkWithOptions:` provides enhanced control over which tracking modules to enable.
 
-## Initialize SDK delegate
+
+## 2. Initialize SDK delegate
+#### To handle login and logout, your ViewController must conform to the LoginDelegate and LogoutDelegate protocols.
+
 ```objectivec
 //MainViewController.h
 @interface MainViewController:UIViewController<UIActionSheetDelegate, SKProductsRequestDelegate, LoginDelegate, LogoutDelegate, IAPDelegate> {
@@ -368,6 +372,8 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
 }
 #pragma Logout Delegate
 - (void) logoutSuccess{
+    // Re-display the login screen
+    [[GinSDK sharedInstance] showSignInView:self andResultDelegate:self];
 }
 #pragma IAP Delegate
 - (void) IAPInitFailed:(NSString *)message andErrorCode:(NSString *)errorCode {
@@ -377,7 +383,7 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
 - (void) IAPCompleted:(NSString *)message{
 }
 ```
-## Show Login/Logout Interface
+## 3. Show Login/Logout Interface
 ```objectivec
 [[GinSDK sharedInstance] showSignInView:self andResultDelegate:self];
 //showSignInView: use as main view controller
@@ -386,14 +392,14 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
 //use as Logout Delegate
 ```
 
-## Delete Account API
+## 4. Delete Account API
 ```objectivec
 [[GinSDK sharedInstance] deleteAcount:self andCallback:^(NSDictionary *response) {
     NSLog(@"response = %@", response);
 }];
 ```
 
-## Using IAP
+## 5. In-App Billing (IAP)
 *** appleSecret default is empty (ex: @""), this will change when we send the request to you
   
 ```objectivec
@@ -412,7 +418,7 @@ IAPDataRequest *iapData = [[IAPDataRequest alloc]
 //andIAPDelegate: use as IAP Delegate
 ```
 
-## Using WebView TopUp (New in 2.0.0)
+## 6. Using WebView TopUp (New in 2.0.0)
 *** New WebView-based TopUp system for enhanced user experience
   
 ```objectivec
@@ -451,16 +457,25 @@ topupInfo.extraInfo = @"extra_info";
 }
 ```
 
-# API Tracking Events
 
-```
-USAGE TRACKING
---------------------
-The SDK supports tracking in-app events. To use it, you need to implement the `GItsTrackingManager` module. For detailed information, refer to the code example below.
-```objectivec
+## 7. Tracking Events
+
+```objc
   [[GinSDK GTracking] completeRegistration:@"user_id"];
-  [[GinSDK GTracking] trackingTurialCompleted];
-```  
-For detailed information on tracking events, please refer to the [Tracking Guide](./TRACKING_GUIDE.md).
-By using the GinSDK for iOS you agree to these terms.
+  [[GinSDK GTracking] completeTutorial: @"user_id"  andCharacterID:@"character_id" andCharacterName:@"character_Name" andServerInfo:@"server_i"];
+  [[GinSDK GTracking] levelUp:@"user_id" characterID:@"character_id" serverInfo:@"server_id" level:level];
+  [[GinSDK GTracking] vipUp:@"user_id" characterID:@"character_id" serverInfo:@"server_id" vipLevel:viplevel];
+  
+  // Tracking Custom Event
+  [[GinSDK GTracking] trackingCustomEvent:@"event_name" withValues:@{@"key": @"value"}];
+```
 
+(For detailed tracking events, refer to the Tracking Guide.)
+
+---
+
+## Support & Documentation
+
+- Changelog: [CHANGELOG.md](./CHANGELOG.md)
+- Tracking Guide: [TRACKING_GUIDE.md](./TRACKING_GUIDE.md)
+- Download: [Latest Release](https://github.com/gosusdk/ios-gamosdk/releases)
